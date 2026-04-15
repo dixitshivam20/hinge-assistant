@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Hinge Reply Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral: #D85A30;
+      --coral-light: #FAECE7;
+      --coral-dark: #712B13;
+      --amber-light: #FAEEDA;
+      --amber-dark: #633806;
+      --purple-light: #EEEDFE;
+      --purple-dark: #3C3489;
+      --green-light: #EAF3DE;
+      --green-dark: #0F6E56;
+      --red-light: #FCEBEB;
+      --red-dark: #791F1F;
+      --red-border: #F09595;
+      --bg: #F7F5F2;
+      --surface: #FFFFFF;
+      --surface2: #F2F0EC;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1A1A18;
+      --text2: #5C5A54;
+      --text3: #9C9A94;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141412;
+        --surface: #1E1E1B;
+        --surface2: #252520;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.18);
+        --text: #F0EDE8;
+        --text2: #A09D96;
+        --text3: #6A6860;
+        --coral-light: #3D1E12;
+        --coral-dark: #F09070;
+        --amber-light: #2E2410;
+        --amber-dark: #FAC775;
+        --purple-light: #1E1C3A;
+        --purple-dark: #AFA9EC;
+        --green-light: #0F2208;
+        --green-dark: #5DCAA5;
+        --red-light: #2A0E0E;
+        --red-dark: #F09595;
+        --red-border: #791F1F;
+      }
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 1.5rem 0 2rem;
+    }
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.9rem, 6vw, 2.6rem);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .header h1 em { font-style: italic; color: var(--coral); }
+    .header p { margin-top: 0.45rem; font-size: 13px; color: var(--text3); font-weight: 300; }
+
+    /* API Key banner */
+    .api-banner {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .api-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .api-input {
+      flex: 1;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      background: var(--surface2);
+      color: var(--text);
+      font-family: monospace;
+      letter-spacing: 0.03em;
+    }
+    .api-input:focus { outline: none; border-color: var(--coral); }
+    .api-toggle {
+      background: none;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text2);
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+    }
+    .api-hint { font-size: 11px; color: var(--text3); margin-top: 6px; }
+    .api-hint a { color: var(--coral); text-decoration: none; }
+    .api-ok { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--green-dark); background: var(--green-light); padding: 3px 10px; border-radius: 20px; margin-top: 6px; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      font-size: 10px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    /* Upload */
+    .upload-zone {
+      border: 1.5px dashed var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface2);
+      position: relative;
+      transition: background 0.15s;
+    }
+    .upload-zone:hover { background: var(--bg); }
+    .upload-zone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon { font-size: 24px; margin-bottom: 6px; display: block; }
+    .upload-zone p { font-size: 14px; color: var(--text2); }
+    .upload-zone span { font-size: 12px; color: var(--text3); }
+
+    .previews {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .preview-wrap {
+      position: relative;
+      aspect-ratio: 9/16;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 0.5px solid var(--border);
+    }
+    .preview-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .remove-img {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--surface2);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .secondary-btn:hover { background: var(--bg); }
+    .secondary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .extracted-box {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text2);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 130px;
+      overflow-y: auto;
+      border: 0.5px solid var(--border);
+      margin-top: 10px;
+    }
+
+    /* Inputs */
+    textarea {
+      width: 100%;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface2);
+      resize: none;
+      line-height: 1.5;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { outline: none; border-color: var(--coral); background: var(--surface); }
+    textarea::placeholder { color: var(--text3); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 420px) { .two-col { grid-template-columns: 1fr; } }
+
+    .sub-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text3);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .hint { font-size: 12px; color: var(--text3); margin-top: 5px; }
+
+    /* Generate button */
+    .generate-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-bottom: 0.5rem;
+    }
+    .generate-btn:hover { opacity: 0.9; }
+    .generate-btn:active { transform: scale(0.99); }
+    .generate-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Loading */
+    .loading-dots { display: flex; gap: 5px; justify-content: center; padding: 2rem 0; }
+    .loading-dots span {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--coral);
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%,80%,100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-7px); opacity: 1; }
+    }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 1.5rem 0 1rem;
+      color: var(--text3); font-size: 11px;
+      letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 0.5px; background: var(--border);
+    }
+
+    /* Reply cards */
+    .reply-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.7rem;
+      transition: border-color 0.15s;
+    }
+    .reply-card:hover { border-color: var(--border2); }
+    .reply-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; }
+    .reply-meta-left { display: flex; align-items: center; gap: 8px; }
+    .reply-tag {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.07em;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+    }
+    .tag-witty { background: var(--amber-light); color: var(--amber-dark); }
+    .tag-deep { background: var(--purple-light); color: var(--purple-dark); }
+    .tag-playful { background: var(--coral-light); color: var(--coral-dark); }
+
+    .replying-to { font-size: 11px; color: var(--text3); }
+
+    .copy-btn {
+      font-size: 12px; color: var(--text2);
+      background: none;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--border2); color: var(--text); }
+    .copy-btn.copied { color: var(--green-dark); border-color: var(--green-dark); }
+    .reply-text { font-size: 15px; line-height: 1.65; color: var(--text); }
+
+    /* Error */
+    .error-msg {
+      background: var(--red-light);
+      color: var(--red-dark);
+      border: 0.5px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-top: 0.75rem;
+    }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>reply <em>smarter,</em><br>not harder</h1>
+    <p>your personality · AI-assisted · you always hit send</p>
+  </div>
+
+  <!-- API Key -->
+  <div class="api-banner">
+    <div class="section-label" style="margin-bottom:8px">🔑 your api key</div>
+    <div class="api-row">
+      <input type="password" class="api-input" id="apiKey" placeholder="sk-ant-api03-..." />
+      <button class="api-toggle" onclick="toggleKey()">show</button>
+    </div>
+    <p class="api-hint">Get your free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys. Never stored anywhere.</p>
+    <div id="apiStatus"></div>
+  </div>
+
+  <!-- Screenshots -->
+  <div class="card">
+    <div class="section-label"><span class="step-num">1</span> their screenshots <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:11px">(up to 4)</span></div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" accept="image/*" multiple id="fileInput" onchange="handleFiles(event)" />
+      <span class="upload-icon">📸</span>
+      <p>tap to add screenshots</p>
+      <span>profile, prompts, bio — anything you see</span>
+    </div>
+    <div class="previews" id="previews"></div>
+    <button class="secondary-btn" id="extractBtn" onclick="extractInfo()" style="display:none">extract profile info from screenshots</button>
+    <div id="extractedWrap" style="display:none">
+      <div class="section-label" style="margin-top:10px;margin-bottom:4px">extracted info</div>
+      <div class="extracted-box" id="extractedBox"></div>
+    </div>
+  </div>
+
+  <!-- Prompt -->
+  <div class="card">
+    <div class="section-label"><span class="step-num">2</span> prompt you want to reply to <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:11px">(optional if in screenshots)</span></div>
+    <div class="two-col">
+      <div>
+        <span class="sub-label">their prompt</span>
+        <textarea id="prompt" rows="3" placeholder="e.g. 'The most spontaneous thing I've done…'"></textarea>
+      </div>
+      <div>
+        <span class="sub-label">their answer</span>
+        <textarea id="answer" rows="3" placeholder="e.g. 'Booked a flight to Goa at midnight'"></textarea>
+      </div>
+    </div>
+    <p class="hint">If the prompt is visible in your screenshots, leave these blank.</p>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generateReplies()">Generate my replies</button>
+
+  <div id="output"></div>
+</div>
+
+<script>
+  let images = [];
+  let extractedInfo = '';
+  let keyVisible = false;
+
+  function toggleKey() {
+    keyVisible = !keyVisible;
+    const input = document.getElementById('apiKey');
+    input.type = keyVisible ? 'text' : 'password';
+    document.querySelector('.api-toggle').textContent = keyVisible ? 'hide' : 'show';
+  }
+
+  function getKey() {
+    return document.getElementById('apiKey').value.trim();
+  }
+
+  function handleFiles(e) {
+    const files = Array.from(e.target.files).slice(0, 4 - images.length);
+    files.forEach(file => {
+      if (images.length >= 4) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        images.push({ dataUrl: ev.target.result });
+        renderPreviews();
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  }
+
+  function renderPreviews() {
+    const wrap = document.getElementById('previews');
+    const btn = document.getElementById('extractBtn');
+    wrap.innerHTML = images.map((img, i) => `
+      <div class="preview-wrap">
+        <img src="${img.dataUrl}" alt="screenshot ${i+1}" />
+        <button class="remove-img" onclick="removeImg(${i})">✕</button>
+      </div>`).join('');
+    btn.style.display = images.length > 0 ? 'block' : 'none';
+    if (images.length === 0) {
+      document.getElementById('extractedWrap').style.display = 'none';
+      extractedInfo = '';
+    }
+  }
+
+  function removeImg(i) {
+    images.splice(i, 1);
+    renderPreviews();
+  }
+
+  async function extractInfo() {
+    const key = getKey();
+    if (!key) {
+      alert('Please enter your Anthropic API key first.');
+      return;
+    }
+    const btn = document.getElementById('extractBtn');
+    btn.disabled = true;
+    btn.textContent = 'Reading screenshots…';
+
+    const imageContent = images.map(img => {
+      const [meta, data] = img.dataUrl.split(',');
+      const mediaType = meta.match(/:(.*?);/)[1];
+      return { type: 'image', source: { type: 'base64', media_type: mediaType, data } };
+    });
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 600,
+          messages: [{
+            role: 'user',
+            content: [
+              ...imageContent,
+              { type: 'text', text: 'These are screenshots from a Hinge dating profile. Extract all useful info: name, age, job, education, prompts and their answers, interests, location, anything visible. Be concise. Format as clean bullet points. Skip anything unclear.' }
+            ]
+          }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      extractedInfo = data.content.map(b => b.text || '').join('').trim();
+      document.getElementById('extractedBox').textContent = extractedInfo;
+      document.getElementById('extractedWrap').style.display = 'block';
+      document.getElementById('apiStatus').innerHTML = '<div class="api-ok">✓ key working</div>';
+      btn.textContent = 're-extract';
+    } catch(err) {
+      document.getElementById('extractedWrap').style.display = 'block';
+      document.getElementById('extractedBox').textContent = 'Could not read screenshots: ' + err.message;
+      btn.textContent = 'try again';
+    }
+    btn.disabled = false;
+  }
+
+  async function generateReplies() {
+    const key = getKey();
+    const prompt = document.getElementById('prompt').value.trim();
+    const answer = document.getElementById('answer').value.trim();
+    const btn = document.getElementById('generateBtn');
+    const output = document.getElementById('output');
+
+    if (!key) {
+      output.innerHTML = '<div class="error-msg">Please enter your Anthropic API key at the top.</div>';
+      return;
+    }
+    if (!extractedInfo && !prompt && !answer) {
+      output.innerHTML = '<div class="error-msg">Add screenshots or fill in the prompt fields above.</div>';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Generating…';
+    output.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+    const profileContext = extractedInfo ? `Profile info from screenshots:\n${extractedInfo}` : '';
+    const promptContext = prompt ? `\nSpecific prompt to reply to: "${prompt}"` : '';
+    const answerContext = answer ? `\nTheir answer: "${answer}"` : '';
+
+    const systemPrompt = `You are helping someone craft Hinge replies that sound genuinely like them. Their vibe: witty, chill, deep, and funny — naturally blended. Replies feel human, warm, magnetic. Never cheesy, tryhard, or generic. Keep it conversational, 1-3 sentences max.
+
+Return ONLY a JSON array of 3 objects, each with:
+- "tag": one of "witty", "deep", "playful"
+- "text": the reply text
+- "replyingTo": very short label of what prompt or detail this replies to (e.g. "Goa trip" or "cooking prompt")
+
+No markdown, no explanation, just raw JSON array.`;
+
+    const userMsg = `${profileContext}${promptContext}${answerContext}
+
+Based on this, write 3 reply options for me to send on Hinge. If a specific prompt is given, reply to that. Otherwise, pick the most interesting prompt from the profile and reply to it.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userMsg }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const raw = data.content.map(b => b.text || '').join('');
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const replies = JSON.parse(clean);
+
+      let html = '<div class="divider">your replies</div>';
+      replies.forEach((r, i) => {
+        const safeText = r.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const escapedText = r.text.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+        html += `
+          <div class="reply-card">
+            <div class="reply-meta">
+              <div class="reply-meta-left">
+                <span class="reply-tag tag-${r.tag}">${r.tag}</span>
+                ${r.replyingTo ? `<span class="replying-to">${r.replyingTo}</span>` : ''}
+              </div>
+              <button class="copy-btn" id="copy-${i}" onclick="copyReply(${i}, '${escapedText}')">copy</button>
+            </div>
+            <p class="reply-text">${safeText}</p>
+          </div>`;
+      });
+      html += `<p class="footer-hint">none landing? add more context and regenerate ↑</p>`;
+      output.innerHTML = html;
+      document.getElementById('apiStatus').innerHTML = '<div class="api-ok">✓ key working</div>';
+    } catch(err) {
+      output.innerHTML = `<div class="error-msg">Error: ${err.message || 'Something went wrong. Check your API key and try again.'}</div>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Generate my replies';
+  }
+
+  function copyReply(i, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-' + i);
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
